@@ -24,7 +24,7 @@ The target variable is `smoking`:
 - 0: Non-smoker
 - 1: Smoker
 
-#### Target Distribution
+### Target Distribution
 
 | Smoking Status | Count | Percentage |
 |---|---:|---:|
@@ -32,7 +32,7 @@ The target variable is `smoking`:
 | Smoker | 69,653 | 43.74% |
 | Total | 159,256 | 100% |
 
-#### Dataset Splitting
+### Dataset Splitting
 
 The labeled dataset was divided using stratified sampling with a random seed of 72.
 
@@ -46,33 +46,39 @@ Stratified sampling preserves the original class distribution across all three d
 
 The separate Kaggle test dataset does not contain smoking labels and is not used to calculate the reported test performance.
 
-#### Preprocessing / Clean up
+### Preprocessing / Clean up
 
 No missing values were found in the training or Kaggle test datasets, and no duplicate observations or IDs were identified in the training dataset. Therefore, missing value imputation and duplicate removal were not required. The Interquartile Range (IQR) method was used to identify potential outliers. However, outliers were retained because extreme biological measurements may provide useful information. The log1p() transformation was applied to seven right-skewed numerical features: fasting blood sugar, triglyceride, LDL, serum creatinine, AST, ALT, and Gtp.
 
 The ID column was removed because it does not provide meaningful biological information. One-hot encoding was applied to left hearing, right hearing, urine protein, and dental caries. Numerical features were standardized using StandardScaler to achieve zero mean and unit variance in the training data. A ColumnTransformer was used to combine numerical standardization and categorical encoding. To prevent data leakage, the transformer was fitted only on the training subset and then applied to the validation, held-out test, and Kaggle test datasets. After preprocessing, the number of predictor features increased from 22 to 30.
 
-#### Data Visualization
+### Data Visualization
 
 Exploratory data analysis was performed to understand the distribution of biological measurements and their relationships with smoking status.
 
-##### Smoking Status Distribution
+### Smoking Status Distribution
 
 ![Smoking Status Distribution](figures/smoking_distribution.png)
 
 The dataset contains slightly more non-smokers than smokers, with proportions of 56.26% and 43.74%, respectively.
 
-##### Hemoglobin Distribution
+### Hemoglobin Distribution
 
 ![Hemoglobin Distribution](figures/hemoglobin_distribution.png)
 
 Hemoglobin distributions show differences between smokers and non-smokers, suggesting that hemoglobin may be useful for predicting smoking status.
 
-##### Individual Feature Discriminatory Ability
+### Individual Feature Discriminatory Ability
 
 ![Feature ROC-AUC](figures/feature_auc.png)
 
-Individual numerical features were evaluated using adjusted ROC-AUC.
+Individual numerical features were evaluated using adjusted ROC-AUC to measure their ability to distinguish between smokers and non-smokers regardless of the direction of their relationship with smoking status. The raw ROC-AUC was calculated using each numerical feature as a prediction score and smoking status as the true label.
+
+The adjusted ROC-AUC was calculated as:
+
+`Adjusted ROC-AUC = max(ROC-AUC, 1 - ROC-AUC)`
+
+For example, HDL had a raw ROC-AUC of 0.3413, which was adjusted to 0.6587. This adjustment accounts for features that have an inverse relationship with smoking status and allows their discriminatory ability to be compared on the same scale.
 
 | Feature | Adjusted ROC-AUC |
 |---|---:|
@@ -82,13 +88,13 @@ Individual numerical features were evaluated using adjusted ROC-AUC.
 | Weight | 0.7116 |
 | Triglyceride | 0.7030 |
 
-Hemoglobin demonstrated the strongest individual discriminatory ability among the numerical features examined.
+Hemoglobin demonstrated the strongest individual discriminatory ability among the numerical features examined and was therefore selected for the Single-Feature Logistic Regression model.
 
 ### Problem Formulation
 
 This project is formulated as a supervised binary classification problem. The input consists of 22 original biological and health-related predictor features, which increased to 30 after preprocessing. The output is the predicted probability that an observation belongs to the smoker class.
 
-#### Models
+### Models
 
 Three classification models were evaluated: Dummy Classifier, Single-Feature Logistic Regression, and Multiple-Feature Logistic Regression. The Dummy Classifier predicts the majority class and serves as a baseline for model comparison. The Single-Feature Logistic Regression model uses only standardized hemoglobin measurements to evaluate whether a single biological indicator can predict smoking status. The Multiple-Feature Logistic Regression model uses all 30 preprocessed predictor features to determine whether combining multiple biological and health-related measurements improves prediction performance.
 
@@ -101,7 +107,7 @@ The Dummy Classifier, Single-Feature Logistic Regression, and Multiple-Feature L
 
 ROC-AUC was selected as the primary performance metric because it measures how well a model distinguishes between smokers and non-smokers across different classification thresholds. 
 
-#### Validation Performance
+### Validation Performance
 
 | Model | Accuracy | Precision | Recall | F1-score | Balanced Accuracy | ROC-AUC |
 |---|---:|---:|---:|---:|---:|---:|
@@ -109,22 +115,33 @@ ROC-AUC was selected as the primary performance metric because it measures how w
 | Single-Feature Logistic Regression | 0.6911 | 0.6500 | 0.6363 | 0.6431 | 0.6850 | 0.7662 |
 | Multiple-Feature Logistic Regression | 0.7525 | 0.7057 | 0.7444 | 0.7246 | 0.7516 | 0.8378 |
 
-#### Model Comparison
+
+### Model Comparison
 
 ![Model Comparison](figures/model_comparison.png)
 
-The Multiple-Feature Logistic Regression model achieved the highest validation ROC-AUC, improving upon the Single-Feature Logistic Regression moThe Multiple-Feature Logistic Regression model achieved the highest performance across all evaluation metrics, with an accuracy of 75.25% and a ROC-AUC of 0.8378. The results show that combining multiple biological and health-related features improves prediction performance compared to using hemoglobin alone.del by 0.0716.
+The Multiple-Feature Logistic Regression model achieved the highest performance across all validation metrics, with an accuracy of 75.25% and a ROC-AUC of 0.8378. Its validation ROC-AUC improved by 0.0716 compared to the Single-Feature Logistic Regression model. These results demonstrate that combining multiple biological and health-related features improves prediction performance compared to using hemoglobin alone.
 
-#### ROC Curves
+### ROC Curves
 
 ![Validation ROC Curves](figures/validation_roc.png)
 
 The ROC curves compare the ability of the three models to distinguish between smokers and non-smokers. The Multiple-Feature Logistic Regression model achieved the highest ROC-AUC, while the Dummy Classifier performed at the random baseline.
 
-#### Final Test Performance
+### Final Test Performance
 
-The Multiple-Feature Logistic Regression model was selected based on its validation ROC-AUC and evaluated on the held-out test dataset.
+The Multiple-Feature Logistic Regression model was selected based on its validation ROC-AUC and evaluated on the held-out test dataset containing 23,889 observations.
 
+| Metric | Test Performance |
+|---|---:|
+| Accuracy | 0.7581 |
+| Precision | 0.7114 |
+| Recall | 0.7520 |
+| F1-score | 0.7311 |
+| Balanced Accuracy | 0.7574 |
+| ROC-AUC | 0.8434 |
+
+The final model achieved a test accuracy of 75.81% and a ROC-AUC of 0.8434. These results are consistent with the validation performance, suggesting that the model generalizes well to unseen data from the same dataset.
 
 ### Conclusions
 
