@@ -3,26 +3,13 @@ This project investigates the application of Logistic Regression to predict smok
 
 ## Overview
 
-The objective of this project is to predict whether an individual is a smoker based on biological measurements collected during health screenings. This project compares a Dummy Classifier, Single-Feature Logistic Regression, and Multiple-Feature Logistic Regression to investigate whether combining multiple biological indicators improves prediction performance. The Multiple-Feature Logistic Regression model achieved the highest validation ROC-AUC of 0.8378 and a held-out test ROC-AUC of 0.8434, with a test accuracy of 75.81%.
+The Multiple-Feature Logistic Regression model achieved a held-out test ROC-AUC of 0.8434 and an accuracy of 75.81% in predicting smoking status from biological and health-related measurements. This project compares a Dummy Classifier, Single-Feature Logistic Regression using hemoglobin, and Multiple-Feature Logistic Regression using all 30 preprocessed features. The Multiple-Feature Logistic Regression model achieved a validation ROC-AUC of 0.8378, outperforming the Dummy Classifier baseline of 0.5000 and the Single-Feature Logistic Regression model of 0.7662. These results demonstrate that combining multiple biological indicators improves smoking status prediction.
 
 ## Summary of Workdone
 
 ### Data
 
-The dataset consists of synthetic health screening observations provided through the [Binary Prediction of Smoker Status using Bio-Signals](https://www.kaggle.com/competitions/playground-series-s3e24/data)
-
-- **Original labeled dataset:** 159,256.
-- **Kaggle test dataset** 106,171.
-- **Numerical features:** 18.
-- **Categorical features:** 4.
-- **Total predictor features:** 22.
-
-Each observation contains measurements such as age, height, weight, blood pressure, hemoglobin, cholesterol, blood sugar, and liver enzyme levels.
-
-The target variable is `smoking`:
-
-- 0: Non-smoker
-- 1: Smoker
+The dataset consists of synthetic, tabular health screening observations provided in [Binary Prediction of Smoker Status using Bio-Signals](https://www.kaggle.com/competitions/playground-series-s3e24/data)  The labeled dataset contains 159,256 observations, 22 predictor features, one identification column, and one binary target variable.
 
 ### Target Distribution
 
@@ -55,12 +42,6 @@ The ID column was removed because it does not provide meaningful biological info
 ### Data Visualization
 
 Exploratory data analysis was performed to understand the distribution of biological measurements and their relationships with smoking status.
-
-### Smoking Status Distribution
-
-![Smoking Status Distribution](figures/smoking_distribution.png)
-
-The dataset contains slightly more non-smokers than smokers, with proportions of 56.26% and 43.74%, respectively.
 
 ### Hemoglobin Distribution
 
@@ -97,6 +78,7 @@ This project is formulated as a supervised binary classification problem. The in
 ### Models
 
 Three classification models were evaluated: Dummy Classifier, Single-Feature Logistic Regression, and Multiple-Feature Logistic Regression. The Dummy Classifier predicts the majority class and serves as a baseline for model comparison. The Single-Feature Logistic Regression model uses only standardized hemoglobin measurements to evaluate whether a single biological indicator can predict smoking status. The Multiple-Feature Logistic Regression model uses all 30 preprocessed predictor features to determine whether combining multiple biological and health-related measurements improves prediction performance.
+Logistic Regression was selected because it is computationally efficient and appropriate for binary classification. Its coefficients also allow the relationships between biological measurements and predicted smoking status to be examined.
 
 
 ### Training
@@ -149,10 +131,10 @@ The Multiple-Feature Logistic Regression model performed better than both the Si
 
 ### Future Work
 
-Future work could explore other machine learning models, such as Random Forest, XGBoost, and Support Vector Machines, to determine whether they can improve prediction performance.
+Future work could evaluate nonlinear models such as Random Forest and XGBoost, investigate feature interactions, perform feature selection using only the training subset, and evaluate model performance using independent real-world health screening datasets.
+
 
 ## How to reproduce results
-
 
 
 | File or Directory | Description |
